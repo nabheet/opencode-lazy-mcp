@@ -1,4 +1,5 @@
 import { Plugin } from "@opencode/plugin"
+import { TUI_STATE_DIR, writeTuiState } from "./state-bridge.ts"
 import {
   StdioMcpClient,
   resultText,
@@ -166,6 +167,7 @@ export default Plugin.define({
       failures: {} as Record<string, number>,
       healthy: [] as string[],
       failed: [] as string[],
+      lastErrors: {} as Record<string, string>,
       lastHealth: 0,
     }
 
@@ -191,6 +193,7 @@ export default Plugin.define({
         }
       }
     })
+    writeTuiState({ directory: TUI_STATE_DIR, disabled, catalog, stats, health: healthStore?.results })
 
     let initialized = false
     let toolRegistration: any = null
@@ -329,6 +332,7 @@ export default Plugin.define({
           }
           if (healthy.has(name)) disabled[name] = true
           else disabled[name] = false
+          writeTuiState({ directory: TUI_STATE_DIR, disabled, catalog, stats, health: healthStore?.results })
         }
         await anyCtx.mcp.reload()
       }
@@ -387,6 +391,7 @@ export default Plugin.define({
       for (const name of managed) {
         if (!healthy.has(name)) disabled[name] = false
       }
+      writeTuiState({ directory: TUI_STATE_DIR, disabled, catalog, stats, health: healthStore?.results })
       await anyCtx.mcp.reload()
 
       const refreshSchemas = async (server: string, client: McpClient) => {
@@ -502,6 +507,7 @@ export default Plugin.define({
                       return { content: sanitizeResults ? sanitizeOutput(text) : text }
                     } catch (error) {
                       lastError = error
+                      stats.lastErrors[server] = String(error)
                       stats.failures[server] = (stats.failures[server] ?? 0) + 1
                       consecutiveFailures[server] = (consecutiveFailures[server] ?? 0) + 1
                       closeClient(server)
@@ -622,6 +628,7 @@ export default Plugin.define({
             for (const name of toVerify) {
               if (!healthy.has(name)) disabled[name] = false
             }
+            writeTuiState({ directory: TUI_STATE_DIR, disabled, catalog, stats, health: healthStore?.results })
             healthStore = {
               at: Date.now(),
               results: { ...(healthStore?.results ?? {}), ...healthResults },
