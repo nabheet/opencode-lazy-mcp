@@ -2,12 +2,6 @@
 
 All notable changes to this project are documented here.
 
-## [0.1.22] - 2026-12-15
-
-### Fixed
-- The TUI slot claims render their rows inside a `<text>` element instead of returning a bare string, which the slot renderer rejects, and the 2-second refresh now updates a signal so the footer/sidebar actually repaint.
-- The `./tui` entry is rebuilt from source on every build; 0.1.21 published a stale bundle without the fix.
-
 ## [0.1.19] - 2026-12-07
 
 ### Fixed
