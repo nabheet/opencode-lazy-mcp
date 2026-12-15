@@ -159,12 +159,14 @@ export class BrokerMcpClient implements McpClient {
   private readonly config: McpServerConfig
   private readonly maxConcurrent: number
   private readonly maxQueued: number
+  private readonly idleMs: number
 
-  constructor(server: string, config: McpServerConfig, maxConcurrent = 4, maxQueued = 16) {
+  constructor(server: string, config: McpServerConfig, maxConcurrent = 4, maxQueued = 16, idleMs = 300_000) {
     this.server = server
     this.config = config
     this.maxConcurrent = maxConcurrent
     this.maxQueued = maxQueued
+    this.idleMs = Math.max(1000, idleMs)
   }
 
   get alive(): boolean {
@@ -242,7 +244,7 @@ export class BrokerMcpClient implements McpClient {
         config: this.config,
         op,
         params,
-        idleMs: 300000,
+        idleMs: this.idleMs,
         maxConcurrent: this.maxConcurrent,
         maxQueued: this.maxQueued,
       }) + "\n",

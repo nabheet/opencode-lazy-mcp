@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## [0.1.23] - 2026-12-15
+
+### Fixed
+- `idleTimeoutMs` now reaches the shared broker. It was hardcoded to 300000 there, so managed MCPs slept after five minutes whatever the option said.
+
+### Changed
+- The TUI overlay released in 0.1.20–0.1.22 is not part of this line; it lives on the `tui` branch.
+
 ## [0.1.19] - 2026-12-07
 
 ### Fixed

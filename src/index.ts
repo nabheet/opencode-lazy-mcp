@@ -43,10 +43,11 @@ const makeClient = async (
   sharedBroker: boolean,
   maxConcurrentCalls: number,
   maxQueuedCalls: number,
+  idleMs: number,
 ): Promise<McpClient> => {
   const effective = config.type === "remote" ? await withAuthorizationHeader(server, config) : config
   if (sharedBroker) {
-    return new BrokerMcpClient(server, effective, maxConcurrentCalls, maxQueuedCalls)
+    return new BrokerMcpClient(server, effective, maxConcurrentCalls, maxQueuedCalls, idleMs)
   }
   const direct =
     effective.type === "remote"
@@ -224,7 +225,7 @@ export default Plugin.define({
             healthResults[name] = cachedHealth
             continue
           }
-          const probe = await makeClient(name, config, sharedBroker, maxConcurrentCalls, maxQueuedCalls)
+          const probe = await makeClient(name, config, sharedBroker, maxConcurrentCalls, maxQueuedCalls, idleMs)
           try {
             await probe.initialize()
             const tools = await probe.listTools()
@@ -303,7 +304,7 @@ export default Plugin.define({
             healthResults[name] = { ok: false, hash: hash(config) }
             continue
           }
-          const probe = await makeClient(name, config, sharedBroker, maxConcurrentCalls, maxQueuedCalls)
+          const probe = await makeClient(name, config, sharedBroker, maxConcurrentCalls, maxQueuedCalls, idleMs)
           try {
             await probe.initialize()
             const tools = await probe.listTools()
@@ -429,6 +430,7 @@ export default Plugin.define({
             sharedBroker,
             maxConcurrentCalls,
             maxQueuedCalls,
+            idleMs,
           )
           await client.initialize()
           clients.set(server, client)
