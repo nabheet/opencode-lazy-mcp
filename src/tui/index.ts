@@ -1,6 +1,4 @@
 import { readFileSync } from 'node:fs'
-import { createSignal } from 'solid-js'
-import { jsx } from '@opentui/solid/jsx-runtime'
 import { formatRows } from './format.ts'
 import { TUI_STATE_DIR, tuiStatePath } from '../state-bridge.ts'
 
@@ -12,7 +10,7 @@ function readState(): any {
   }
 }
 
-export function renderRows(): string {
+function renderRows(): string {
   const state = readState()
   const names = state ? Object.keys(state.servers ?? {}) : []
   return formatRows(state, names).join('\n')
@@ -21,9 +19,7 @@ export function renderRows(): string {
 export default {
   id: 'opencode-lazy-mcp.tui',
   setup(context: any) {
-    // Slot claims must render renderables, and text only inside <text>.
-    const [rows, setRows] = createSignal(renderRows())
-    const render = () => jsx('text', { children: rows() })
+    const render = () => renderRows()
     context.ui.slot({ append: 'home.footer.status', render })
     context.ui.slot({ append: 'sidebar.content', render })
     context.ui.slot({ append: 'app', render: () => null })
@@ -36,7 +32,7 @@ export default {
         run: () => context.attention.notify({ title: 'lazy-mcp', body: renderRows() }),
       }],
     }))
-    const timer = setInterval(() => { setRows(renderRows()) }, 2000)
+    const timer = setInterval(() => { void render() }, 2000)
     return () => clearInterval(timer)
   },
 }
